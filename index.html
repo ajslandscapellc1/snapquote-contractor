@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f2b">
+<title>SnapQuote Contractor</title>
+<style>
+:root{--green:#173f2b;--green2:#24633f;--bg:#f3f6f2;--ink:#17251c;--muted:#657268;--line:#dce5dc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,var(--green),#285c3c);color:white;padding:22px 18px 26px;border-radius:0 0 22px 22px}
+.brand{font-weight:800;font-size:24px;letter-spacing:-.5px}.tag{opacity:.85;font-size:13px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px}.intro{font-size:14px;color:var(--muted);line-height:1.45;margin:2px 0 14px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #173f2b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:15px 0 8px;color:var(--green)}
+label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8cc;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:72px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:11px;padding:13px 15px;font-weight:750;font-size:14px;background:var(--green);color:white;width:100%;margin-top:12px}.btn.secondary{background:#e8f0e8;color:var(--green)}.result{background:#edf5ed;border:1px solid #d4e5d4;border-radius:12px;padding:13px;margin-top:13px}
+.big{font-size:25px;font-weight:800;color:var(--green);line-height:1.2}.muted{font-size:12px;color:var(--muted)}.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #e7eee7;font-size:14px}.row:last-child{border:0}.tabs{display:flex;gap:7px;overflow:auto;margin:13px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;font-weight:650;color:var(--green)}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.quote{white-space:pre-wrap;font-size:13px;line-height:1.5}.hide{display:none}footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🌿 SnapQuote Contractor</div><div class="tag">Snap it. Measure it. Price it. Send the quote.</div></header>
+<main>
+<p class="intro">A simple estimating starter app for landscaping and property-service contractors. Enter confirmed measurements to calculate materials and build a customer quote.</p>
+<div class="tabs">
+<button class="tab active" data-tab="mulch">Mulch</button>
+<button class="tab" data-tab="sod">Sod</button>
+<button class="tab" data-tab="gravel">Gravel</button>
+<button class="tab" data-tab="quote">Quote builder</button>
+</div>
+
+<section id="mulch" class="panel">
+<div class="card">
+<h2>Mulch calculator</h2>
+<div class="grid">
+<div><label>Bed area (sq ft)</label><input id="mArea" type="number" min="0" step="0.1" value="500"></div>
+<div><label>Depth (inches)</label><select id="mDepth"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+<div><label>Waste allowance (%)</label><input id="mWaste" type="number" min="0" max="100" value="10"></div>
+<div><label>Bag size (cu ft)</label><select id="mBag"><option value="1.5">1.5</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+</div>
+<button class="btn" onclick="calcMulch()">Calculate mulch</button>
+<div class="result" id="mulchResult" aria-live="polite"></div>
+<p class="note">Formula: square feet × depth in inches ÷ 12 = cubic feet. Add waste before rounding bag or bulk quantities. Verify actual bed dimensions and supplier bag coverage before ordering.</p>
+</div>
+</section>
+
+<section id="sod" class="panel hide">
+<div class="card">
+<h2>Sod calculator</h2>
+<div class="grid">
+<div><label>Area (sq ft)</label><input id="sArea" type="number" value="1000" min="0"></div>
+<div><label>Waste allowance (%)</label><input id="sWaste" type="number" value="5" min="0"></div>
+<div><label>Coverage per pallet (sq ft)</label><input id="sCoverage" type="number" value="450" min="1"></div>
+<div><label>Price per pallet ($)</label><input id="sPrice" type="number" value="250" min="0" step=".01"></div>
+</div>
+<button class="btn" onclick="calcSod()">Calculate sod</button>
+<div class="result" id="sodResult"></div>
+<p class="note">Enter the actual coverage and price from your sod supplier. Pallet coverage varies.</p>
+</div>
+</section>
+
+<section id="gravel" class="panel hide">
+<div class="card">
+<h2>Gravel calculator</h2>
+<div class="grid">
+<div><label>Area (sq ft)</label><input id="gArea" type="number" value="600" min="0"></div>
+<div><label>Depth (inches)</label><input id="gDepth" type="number" value="3" min="0" step=".25"></div>
+<div><label>Waste allowance (%)</label><input id="gWaste" type="number" value="10" min="0"></div>
+<div><label>Supplier density (tons/cu yd)</label><input id="gDensity" type="number" value="1.4" min="0" step=".01"></div>
+<div><label>Price per ton ($)</label><input id="gPrice" type="number" value="45" min="0" step=".01"></div>
+</div>
+<button class="btn" onclick="calcGravel()">Calculate gravel</button>
+<div class="result" id="gravelResult"></div>
+<p class="note">Tons are only an estimate. Use the aggregate supplier's actual density/conversion for the specific stone and moisture conditions.</p>
+</div>
+</section>
+
+<section id="quote" class="panel hide">
+<div class="card">
+<h2>Job price & customer quote</h2>
+<label>Your business name</label><input id="business" value="AJ's Landscaping & More LLC">
+<div class="grid">
+<div><label>Customer name</label><input id="customer" placeholder="Customer name"></div>
+<div><label>Phone / email</label><input id="contact" placeholder="Contact details"></div>
+</div>
+<label>Job address</label><input id="address" placeholder="Job address">
+<label>Work description</label><textarea id="work" placeholder="Describe the work to be completed"></textarea>
+<h3>Job costs</h3>
+<div class="grid">
+<div><label>Materials ($)</label><input id="materials" type="number" value="100" min="0"></div>
+<div><label>Labor ($)</label><input id="labor" type="number" value="150" min="0"></div>
+<div><label>Disposal ($)</label><input id="disposal" type="number" value="0" min="0"></div>
+<div><label>Travel / equipment ($)</label><input id="travel" type="number" value="25" min="0"></div>
+<div><label>Other costs ($)</label><input id="other" type="number" value="0" min="0"></div>
+<div><label>Target gross margin (%)</label><input id="margin" type="number" value="40" min="0" max="90"></div>
+</div>
+<button class="btn" onclick="makeQuote()">Calculate price & build quote</button>
+<div class="result" id="quoteResult"></div>
+<button class="btn secondary" onclick="window.print()">Print / Save as PDF</button>
+<p class="note">Gross margin pricing = total job cost ÷ (1 − target margin). This is not the same as adding a markup percentage.</p>
+</div>
+</section>
+<footer>SnapQuote Contractor · Early testing version · Confirm measurements and supplier conversions before purchasing materials.</footer>
+</main>
+<script>
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+function val(id){return Number(document.getElementById(id).value)||0}
+function calcMulch(){
+ const area=val('mArea'),depth=val('mDepth'),waste=val('mWaste'),bag=val('mBag');
+ const base=area*depth/12, total=base*(1+waste/100), yards=total/27, bags=Math.ceil(total/bag);
+ document.getElementById('mulchResult').innerHTML=`<div class="big">${fmt(yards)} cubic yards</div><div class="row"><span>Base volume</span><b>${fmt(base)} cu ft</b></div><div class="row"><span>With ${fmt(waste)}% waste</span><b>${fmt(total)} cu ft</b></div><div class="row"><span>2? Bag count (${bag} cu ft each)</span><b>${bags} bags</b></div>`;
+}
+function calcSod(){
+ const area=val('sArea'),w=val('sWaste'),coverage=val('sCoverage'),price=val('sPrice'),order=area*(1+w/100),p=Math.ceil(order/coverage);
+ document.getElementById('sodResult').innerHTML=`<div class="big">${fmt(order)} sq ft to order</div><div class="row"><span>Pallets required</span><b>${p}</b></div><div class="row"><span>Estimated pallet cost</span><b>$${fmt(p*price)}</b></div>`;
+}
+function calcGravel(){
+ const area=val('gArea'),depth=val('gDepth'),w=val('gWaste'),density=val('gDensity'),price=val('gPrice'),base=area*depth/12,yd=base/27*(1+w/100),tons=yd*density;
+ document.getElementById('gravelResult').innerHTML=`<div class="big">${fmt(yd)} cubic yards</div><div class="row"><span>Volume with waste</span><b>${fmt(yd*27)} cu ft</b></div><div class="row"><span>Estimated tons</span><b>${fmt(tons)}</b></div><div class="row"><span>Estimated material cost</span><b>$${fmt(tons*price)}</b></div>`;
+}
+function makeQuote(){
+ const cost=['materials','labor','disposal','travel','other'].reduce((s,id)=>s+val(id),0),m=Math.min(90,Math.max(0,val('margin')))/100,price=m<1?cost/(1-m):0,profit=price-cost;
+ const money=n=>'$'+fmt(n);
+ const business=document.getElementById('business').value||'Contractor',customer=document.getElementById('customer').value||'Customer',contact=document.getElementById('contact').value,address=document.getElementById('address').value,work=document.getElementById('work').value||'Work to be completed as discussed.';
+ const quote=`${business}\nCUSTOMER ESTIMATE\n\nCustomer: ${customer}\nContact: ${contact}\nJob address: ${address}\nDate: ${new Date().toLocaleDateString()}\n\nWORK DESCRIPTION\n${work}\n\nESTIMATE TOTAL: ${money(price)}\n\nThis estimate is based on the information and measurements provided. Any additional work or unforeseen conditions may require an approved change to the estimate.\n\nThank you for the opportunity!`;
+ document.getElementById('quoteResult').innerHTML=`<div class="big">${money(price)} recommended price</div><div class="row"><span>Total job cost</span><b>${money(cost)}</b></div><div class="row"><span>Estimated gross profit</span><b>${money(profit)}</b></div><div class="row"><span>Target gross margin</span><b>${fmt(m*100)}%</b></div><h3>Customer quote preview</h3><div class="quote" id="quoteText"></div><button class="btn secondary" onclick="copyQuote()">Copy quote text</button>`;
+ document.getElementById('quoteText').textContent=quote;
+}
+function copyQuote(){const t=document.getElementById('quoteText').textContent;navigator.clipboard?.writeText(t).then(()=>alert('Quote copied.')).catch(()=>alert('Select and copy the quote text.'))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.add('hide'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.remove('hide')}));
+calcMulch();calcSod();calcGravel();
+</script>
+</body>
+</html>
